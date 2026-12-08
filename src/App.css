@@ -204,6 +204,7 @@
 
 .input-label-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -633,6 +634,7 @@
 
 .legend-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -689,6 +691,7 @@
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 /* Responsive Breakpoints */

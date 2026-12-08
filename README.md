@@ -1,6 +1,6 @@
 # Credit Samadhaan — Loan EMI Calculator
 
-A responsive, fintech-style **Loan EMI Calculator** built with **React 19** and **Vite**. It lets borrowers test different loan amounts, interest rates, and repayment tenures in real time—with Indian Rupee (`₹` / `en-IN`) formatting, zero-interest support, instant validation, and an interactive principal-vs-interest donut chart.
+A responsive **Loan EMI Calculator** built with **React 19** and **Vite**. It lets borrowers test different loan amounts, interest rates, and repayment tenures in real time—with Indian Rupee (`₹` / `en-IN`) formatting, zero-interest support, instant validation, and an interactive principal-vs-interest donut chart.
 
 ---
 
@@ -17,7 +17,7 @@ Everything is driven from a single source of truth inside [`src/App.jsx`](src/Ap
 2. **Live Validation Layer (`validateLoanInputs` in `src/utils/emiCalculator.js`)**
    - On every change, `App.jsx` memoizes `validateLoanInputs({ loanAmount, interestRate, tenure, tenureUnit })`.
    - Raw input strings are trimmed (and commas stripped from the loan amount) before checking numeric validity and business bounds:
-     - **Loan Amount**: Required, numeric, `> ₹0`, and capped at `₹1,00,000 Crore` (`1,000,000,000,000`).
+     - **Loan Amount**: Required, numeric, `>= ₹1`, and capped at `₹1,00,000 Crore` (`1,000,000,000,000`).
      - **Annual Interest Rate**: Required, numeric, `0%` to `100%` (decimal rates like `8.5` supported).
      - **Loan Tenure**: Required, numeric, `> 0`, and must resolve to whole monthly installments between `1` and `1,200` months (`100 years`).
    - If any field fails, `validation.isValid` becomes `false` and `validation.errors` carries field-specific messages.
@@ -27,7 +27,7 @@ Everything is driven from a single source of truth inside [`src/App.jsx`](src/Ap
    - Converts annual rate to monthly rate ($R = \text{annualRate} / 12 / 100$) and computes:
      - **Standard case ($R > 0$)**:
        $$\text{EMI} = \frac{P \times R \times (1 + R)^N}{(1 + R)^N - 1}$$
-       *(Includes an overflow guard if $(1 + R)^N$ exceeds finite floating-point range, where EMI converges to $P \times R$.)*
+       *(Uses `expm1`/`log1p` for tiny-rate precision and guards against overflow if $(1 + R)^N$ exceeds finite floating-point range, where EMI converges to $P \times R$.)*
      - **Interest-free case ($R = 0$)**:
        $$\text{EMI} = \frac{P}{N}, \quad \text{Total Interest} = 0, \quad \text{Total Payment} = P$$
    - Returns `monthlyEmi`, `totalInterest`, `totalPayment`, `principal`, `totalMonths`, `principalPercentage`, and `interestPercentage`.
@@ -65,7 +65,7 @@ loan-emi-calculator/
     │   └── LoanBreakdown.jsx   # Interactive SVG donut chart & legend
     ├── utils/
     │   ├── emiCalculator.js    # Input validation, tenure conversion & EMI math
-    │   └── formatCurrency.js   # Indian Rupee (en-IN) currency & number formatters
+    │   └── formatCurrency.js   # Indian Rupee (en-IN) currency formatter
     ├── App.jsx                 # Root state, memoized validation/EMI, unit sync & reset
     ├── App.css                 # Layout grid, tokens, cards, inputs & responsive styles
     ├── index.css               # Base typography and box-sizing reset

@@ -24,6 +24,7 @@ function LoanBreakdown({ result, isValid }) {
     interestPercentage,
   } = result;
 
+  // Convert percentages to SVG arc lengths; offset the interest arc by -principalArc
   const principalArc = (principalPercentage / 100) * CIRCUMFERENCE;
   const interestArc = (interestPercentage / 100) * CIRCUMFERENCE;
 

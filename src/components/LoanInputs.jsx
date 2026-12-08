@@ -1,4 +1,5 @@
 import { AlertCircle, Calendar, Percent, RotateCcw } from 'lucide-react';
+import { convertTenureToMonths } from '../utils/emiCalculator';
 import { formatCurrency } from '../utils/formatCurrency';
 
 const AMOUNT_SLIDER_MIN = 10000;
@@ -28,10 +29,7 @@ function LoanInputs({
   const numericTenure = Number(tenure);
 
   const isAmountValid =
-    loanAmount.trim() !== '' &&
-    Number.isFinite(numericAmount) &&
-    numericAmount > 0 &&
-    !errors.loanAmount;
+    Number.isFinite(numericAmount) && !errors.loanAmount;
 
   const amountSliderValue = Number.isFinite(numericAmount)
     ? Math.min(Math.max(numericAmount, AMOUNT_SLIDER_MIN), AMOUNT_SLIDER_MAX)
@@ -49,7 +47,7 @@ function LoanInputs({
 
   const totalMonthsPreview =
     !errors.tenure && Number.isFinite(numericTenure) && numericTenure > 0
-      ? Math.round(tenureUnit === 'years' ? numericTenure * 12 : numericTenure)
+      ? Math.round(convertTenureToMonths(numericTenure, tenureUnit))
       : null;
 
   return (

@@ -3,7 +3,7 @@ import Header from './components/Header';
 import LoanInputs from './components/LoanInputs';
 import EMIResult from './components/EMIResult';
 import LoanBreakdown from './components/LoanBreakdown';
-import { calculateEMI, validateLoanInputs } from './utils/emiCalculator';
+import { calculateEMI, convertTenureToMonths, validateLoanInputs } from './utils/emiCalculator';
 import './App.css';
 
 const DEFAULT_INPUTS = {
@@ -49,11 +49,12 @@ function App() {
     const numericTenure = Number(tenure.trim());
     if (tenure.trim() !== '' && Number.isFinite(numericTenure) && numericTenure > 0) {
       if (nextUnit === 'months' && tenureUnit === 'years') {
-        const convertedMonths = Math.round(numericTenure * 12);
+        const convertedMonths = Math.round(convertTenureToMonths(numericTenure, 'years'));
         if (convertedMonths >= 1) {
           setTenure(String(convertedMonths));
         }
       } else if (nextUnit === 'years' && tenureUnit === 'months') {
+        // Only auto-convert clean whole or half-year multiples to avoid repeating decimals
         const years = numericTenure / 12;
         if (Number.isInteger(years) || Number.isInteger(years * 2)) {
           setTenure(String(years));

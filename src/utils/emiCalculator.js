@@ -52,6 +52,9 @@ export function validateLoanInputs({ loanAmount, interestRate, tenure, tenureUni
     errors.loanAmount = 'Loan amount must be a valid number.';
   } else if (parsedAmount <= 0) {
     errors.loanAmount = 'Loan amount must be greater than ₹0.';
+  } else if (parsedAmount < LIMITS.MIN_LOAN_AMOUNT) {
+    // Sub-rupee amounts round to ₹0 when formatted and are not meaningful loan principals
+    errors.loanAmount = `Loan amount must be at least ₹${LIMITS.MIN_LOAN_AMOUNT}.`;
   } else if (parsedAmount > LIMITS.MAX_LOAN_AMOUNT) {
     errors.loanAmount = 'Loan amount cannot exceed ₹1,00,000 Crore.';
   }
@@ -144,23 +147,32 @@ export function calculateEMI(principal, annualRate, totalMonths) {
   let totalInterest;
 
   if (annualRate === 0) {
+    // Interest-free loan: split principal evenly across installments to avoid 0/0
     monthlyEmi = principal / totalMonths;
     totalPayment = principal;
     totalInterest = 0;
   } else {
+    // Convert annual percentage rate to monthly decimal rate
     const monthlyRate = annualRate / 12 / 100;
-    const growthFactor = Math.pow(1 + monthlyRate, totalMonths);
+    // Compute (1 + R)^N - 1 via expm1/log1p to preserve precision on tiny rates
+    const growthDelta = Math.expm1(totalMonths * Math.log1p(monthlyRate));
 
-    if (!Number.isFinite(growthFactor)) {
+    if (growthDelta === 0) {
+      // Rate is small enough to underflow compound growth; treat as interest-free
+      monthlyEmi = principal / totalMonths;
+      totalPayment = principal;
+      totalInterest = 0;
+    } else if (!Number.isFinite(growthDelta)) {
       // As (1 + R)^N -> Infinity, EMI converges to P * R
       monthlyEmi = principal * monthlyRate;
+      totalPayment = monthlyEmi * totalMonths;
+      totalInterest = Math.max(0, totalPayment - principal);
     } else {
       monthlyEmi =
-        (principal * monthlyRate * growthFactor) / (growthFactor - 1);
+        (principal * monthlyRate * (1 + growthDelta)) / growthDelta;
+      totalPayment = monthlyEmi * totalMonths;
+      totalInterest = Math.max(0, totalPayment - principal);
     }
-
-    totalPayment = monthlyEmi * totalMonths;
-    totalInterest = Math.max(0, totalPayment - principal);
   }
 
   if (
